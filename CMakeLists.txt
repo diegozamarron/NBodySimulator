@@ -23,4 +23,13 @@ add_executable(NBodySimulator main.cpp
         Vector2D.h
 )
 
+if(MINGW)
+    target_link_options(NBodySimulator PRIVATE -static-libgcc -static-libstdc++)
+
+    get_filename_component(MINGW_BIN ${CMAKE_CXX_COMPILER} DIRECTORY)
+    add_custom_command(TARGET NBodySimulator POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${MINGW_BIN}/libwinpthread-1.dll" $<TARGET_FILE_DIR:NBodySimulator>)
+endif()
+
 target_link_libraries(NBodySimulator PRIVATE SFML::Graphics)

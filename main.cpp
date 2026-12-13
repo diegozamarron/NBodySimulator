@@ -5,16 +5,20 @@
 static sf::CircleShape makeCircle(float radius = 0, sf::Vector2f position = {0,0}, sf::Color color = sf::Color::White);
 static sf::Vector2f toSfml(const Vector2D& vector);
 void update(double dt, Particle & particle, sf::CircleShape & circle);
+Vector2D gravityFrom(const Particle &a, const Particle &b);
+const double dt = 1.0/15.0;
+constexpr double G = 1000;
 
 int main() {
 
-    const double dt = 1.0/60.0;
 
     sf::RenderWindow window(sf::VideoMode(sf::VideoMode({800,600})), "My window");
     window.setFramerateLimit(60);
 
-    Particle particle(Vector2D(0,0), Vector2D(100,100), 10);
-    sf::CircleShape circle = makeCircle(20, toSfml(particle.getPosition()), sf::Color::White);
+    Particle sun(Vector2D(400,300), Vector2D(0,0), 1000);
+    sf::CircleShape sunCirc = makeCircle(20, toSfml(sun.getPosition()), sf::Color::White);
+    Particle planet(Vector2D(550,300), Vector2D(0,80), 1);
+    sf::CircleShape planetCirc = makeCircle(20, toSfml(planet.getPosition()), sf::Color::White);
 
     while (window.isOpen()) {
 
@@ -24,10 +28,19 @@ int main() {
             }
         }
 
-        update(dt, particle, circle);
+        sun.setAcceleration(gravityFrom(sun, planet));
+        planet.setAcceleration(gravityFrom(planet, sun));
+        update(dt, sun, sunCirc);
+        update(dt, planet, planetCirc);
+
 
         window.clear(sf::Color::Black);
-        window.draw(circle);
+
+        window.draw(sunCirc);
+        window.draw(planetCirc);
+
+
+
         window.display();
     }
 
@@ -47,6 +60,14 @@ sf::Vector2f toSfml(const Vector2D &vector) {
 }
 
 void update(double dt, Particle & particle, sf::CircleShape & circle) {
+
     particle.update(dt);
     circle.setPosition(toSfml(particle.getPosition()));
+}
+
+Vector2D gravityFrom(const Particle &a, const Particle &b) {
+    Vector2D d = b.getPosition() - a.getPosition();
+    double r = d.length();
+    double strength = G * b.getMass() / (r*r);
+    return d * (1.0/r) * strength;
 }
