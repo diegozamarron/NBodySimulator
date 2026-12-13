@@ -16,6 +16,11 @@ FetchContent_Declare(
 set(BUILD_SHARED_LIBS OFF)
 FetchContent_MakeAvailable(SFML)
 
-add_executable(NBodySimulator main.cpp)
+add_executable(NBodySimulator main.cpp
+        Particle.cpp
+        Particle.h
+        Vector2D.cpp
+        Vector2D.h
+)
 
 target_link_libraries(NBodySimulator PRIVATE SFML::Graphics)
