@@ -12,13 +12,12 @@ void init();
 
 int main() {
 
+    sf::ContextSettings settings;
+    settings.antiAliasingLevel = 8;
 
-    sf::RenderWindow window(sf::VideoMode(sf::VideoMode({800,600})), "My window");
+    sf::RenderWindow window(sf::VideoMode({800,600}), "My window", sf::Style::Default, sf::State::Windowed, settings);
     window.setFramerateLimit(60);
     std::vector<Particle> particles;
-    particles.emplace_back(Vector2D(254.5,336.5), Vector2D(20,35.30), 1000);
-    particles.emplace_back(Vector2D(545.5,263.5), Vector2D(50,35.30), 1000);
-    particles.emplace_back(Vector2D(400,300), Vector2D(-90,-70.60), 1000);
     sf::CircleShape circle = makeCircle(20, {0,0}, sf::Color::White);
     DirectSolver solver;
 
@@ -56,7 +55,7 @@ int main() {
 }
 
 sf::CircleShape makeCircle(const float radius, const sf::Vector2f position, const sf::Color color) {
-    sf::CircleShape circle(radius);
+    sf::CircleShape circle(radius, 100);
     circle.setPosition(position);
     circle.setFillColor(color);
     circle.setOrigin({radius,radius});
