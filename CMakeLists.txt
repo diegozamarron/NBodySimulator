@@ -21,6 +21,10 @@ add_executable(NBodySimulator main.cpp
         Particle.h
         Vector2D.cpp
         Vector2D.h
+        ForceCalculator.h
+        DirectSolver.cpp
+        DirectSolver.h
+        Constants.h
 )
 
 if(MINGW)
