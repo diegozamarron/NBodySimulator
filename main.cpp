@@ -2,25 +2,26 @@
 #include <SFML/Graphics.hpp>
 #include "Vector2D.h"
 #include "Particle.h"
+#include <vector>
 
 static sf::CircleShape makeCircle(float radius = 0, sf::Vector2f position = {0,0}, sf::Color color = sf::Color::White);
 static sf::Vector2f toSfml(const Vector2D& vector);
-void update(double dt, Particle & particle, sf::CircleShape & circle);
-Vector2D gravityFrom(const Particle &a, const Particle &b);
+static Vector2D gravityFrom(const Particle &a, const Particle &b);
+static Vector2D update(const Particle &a, const std::vector<Particle>& particles);
 const double dt = 1.0/60.0;
 constexpr double G = 1000;
-constexpr double eps = 10;
+constexpr double eps = 1;
 
 int main() {
 
 
     sf::RenderWindow window(sf::VideoMode(sf::VideoMode({800,600})), "My window");
     window.setFramerateLimit(60);
-
-    Particle sun(Vector2D(400,300), Vector2D(0,0), 1000);
-    sf::CircleShape sunCirc = makeCircle(20, toSfml(sun.getPosition()), sf::Color::White);
-    Particle planet(Vector2D(550,300), Vector2D(0,0), 1);
-    sf::CircleShape planetCirc = makeCircle(20, toSfml(planet.getPosition()), sf::Color::White);
+    std::vector<Particle> particles;
+    particles.emplace_back(Vector2D(254.5,336.5), Vector2D(20,35.30), 1000);
+    particles.emplace_back(Vector2D(545.5,263.5), Vector2D(50,35.30), 1000);
+    particles.emplace_back(Vector2D(400,300), Vector2D(-90,-70.60), 1000);
+    sf::CircleShape circle = makeCircle(20, {0,0}, sf::Color::White);
 
     while (window.isOpen()) {
 
@@ -30,18 +31,19 @@ int main() {
             }
         }
 
-        sun.setAcceleration(gravityFrom(sun, planet));
-        planet.setAcceleration(gravityFrom(planet, sun));
-        update(dt, sun, sunCirc);
-        update(dt, planet, planetCirc);
+        for (Particle &p : particles) {
+            p.setAcceleration(update(p,particles));
+        }
+        for (Particle &p : particles) {
+            p.update(dt);
+        }
 
+        window.clear(sf::Color(20,20,20));
 
-        window.clear(sf::Color::Black);
-
-        window.draw(sunCirc);
-        window.draw(planetCirc);
-
-
+        for (Particle &p : particles) {
+            circle.setPosition(toSfml(p.getPosition()));
+            window.draw(circle);
+        }
 
         window.display();
     }
@@ -61,16 +63,20 @@ sf::Vector2f toSfml(const Vector2D &vector) {
     return {static_cast<float>(vector.x), static_cast<float>(vector.y)};
 }
 
-void update(double dt, Particle & particle, sf::CircleShape & circle) {
-
-    particle.update(dt);
-    circle.setPosition(toSfml(particle.getPosition()));
-}
-
 Vector2D gravityFrom(const Particle &a, const Particle &b) {
     Vector2D d = b.getPosition() - a.getPosition();
     double r = d.length();
     double s = sqrt(r*r + eps*eps);
     double strength = G * b.getMass() / (s*s*s);
     return d * strength;
+}
+
+Vector2D update(const Particle &a, const std::vector<Particle>& particles) {
+    Vector2D totalAccel(0,0);
+    for (const Particle &p : particles) {
+        if (&p != &a) {
+            totalAccel = totalAccel + gravityFrom(a, p);
+        }
+    }
+    return totalAccel;
 }
