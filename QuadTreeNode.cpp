@@ -28,3 +28,18 @@ int QuadTreeNode::quadrantFor(const Vector2D &pos) const {
         }
     }
 }
+
+void QuadTreeNode::subdivide() {
+    children[0] = new QuadTreeNode();
+    children[0]->halfWidth = halfWidth/2;
+    children[0]->center = center + Vector2D{-halfWidth/2.0, -halfWidth/2.0};
+    children[1] = new QuadTreeNode();
+    children[1]->halfWidth = halfWidth/2;
+    children[1]->center = center + Vector2D{halfWidth/2.0, -halfWidth/2.0};
+    children[2] = new QuadTreeNode();
+    children[2]->halfWidth = halfWidth/2;
+    children[2]->center = center + Vector2D{-halfWidth/2.0, halfWidth/2.0};
+    children[3] = new QuadTreeNode();
+    children[3]->halfWidth = halfWidth/2;
+    children[3]->center = center + Vector2D{halfWidth/2.0, halfWidth/2.0};
+}

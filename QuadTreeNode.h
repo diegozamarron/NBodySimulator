@@ -16,7 +16,8 @@ struct QuadTreeNode {
     double totalMass = 0.0;
     Vector2D centerMass;
     ~QuadTreeNode();
-    int quadrantFor(const Vector2D &pos) const;
+    [[nodiscard]] int quadrantFor(const Vector2D &pos) const;
+    void subdivide();
 };
 
 
