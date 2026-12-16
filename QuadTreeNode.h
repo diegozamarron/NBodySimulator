@@ -6,6 +6,7 @@
 #define NBODYSIMULATOR_QUADTREENODE_H
 #include "Particle.h"
 #include "Vector2D.h"
+#include "Constants.h"
 
 
 struct QuadTreeNode {
@@ -18,6 +19,7 @@ struct QuadTreeNode {
     ~QuadTreeNode();
     [[nodiscard]] int quadrantFor(const Vector2D &pos) const;
     void subdivide();
+    void insert(Particle* particle);
 };
 
 

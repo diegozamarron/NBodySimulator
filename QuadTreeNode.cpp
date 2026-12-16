@@ -43,3 +43,22 @@ void QuadTreeNode::subdivide() {
     children[3]->halfWidth = halfWidth/2;
     children[3]->center = center + Vector2D{halfWidth/2.0, halfWidth/2.0};
 }
+
+void QuadTreeNode::insert(Particle *particle) {
+    centerMass = ((centerMass*totalMass)+(particle->getPosition()*particle->getMass())) * (1.0/(totalMass+particle->getMass()));
+    totalMass += particle->getMass();
+    if (children[0] == nullptr) {
+        if (body == nullptr) {
+            body = particle;
+        }
+        else if (halfWidth >= minHalfWidth) {
+            subdivide();
+            children[quadrantFor(particle->getPosition())]->insert(particle);
+            children[quadrantFor(body->getPosition())]->insert(body);
+            body = nullptr;
+        }
+    }
+    else {
+        children[quadrantFor(particle->getPosition())]->insert(particle);
+    }
+}
