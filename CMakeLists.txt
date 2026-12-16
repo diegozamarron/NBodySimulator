@@ -25,6 +25,8 @@ add_executable(NBodySimulator main.cpp
         DirectSolver.cpp
         DirectSolver.h
         Constants.h
+        QuadTreeNode.cpp
+        QuadTreeNode.h
 )
 
 if(MINGW)
